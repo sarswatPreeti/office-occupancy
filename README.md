@@ -167,6 +167,36 @@ docker run -p 3001:3001 --env-file server/.env office-occupancy
 
 Service account JSON files are intentionally ignored by git and Docker. For deployment, provide Firebase Admin credentials through environment variables or mount a service account JSON file and set `FIREBASE_SERVICE_ACCOUNT_PATH`.
 
+## Render Deployment
+
+Use these service settings on Render:
+
+```text
+Language: Node
+Branch: main
+Root Directory: leave empty
+Build Command: npm run render-build
+Start Command: npm start
+```
+
+`render-build` intentionally installs client devDependencies because Tailwind, PostCSS, and Vite are build-time tools. If `NODE_ENV=production` is set on Render, a plain `npm install --prefix client` can skip those packages and fail with `Cannot find module 'tailwindcss'`.
+
+Set Firebase credentials in Render Environment Variables, not in git:
+
+```text
+NODE_ENV=production
+FIREBASE_PROJECT_ID=
+FIREBASE_CLIENT_EMAIL=
+FIREBASE_PRIVATE_KEY=
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_API_URL=https://your-render-service.onrender.com
+```
+
 ## API Reference
 
 | Method | Endpoint | Auth | Description |

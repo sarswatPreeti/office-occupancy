@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "cd client && npm run build",
+    "render-build": "npm ci --include=dev --prefix client && npm ci --include=dev --prefix server && npm run build",
     "start": "cd server && npm start",
     "client:dev": "npm run dev --prefix client",
     "client:build": "npm run build --prefix client",
