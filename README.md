@@ -181,13 +181,11 @@ Start Command: npm start
 
 `render-build` intentionally installs client devDependencies because Tailwind, PostCSS, and Vite are build-time tools. If `NODE_ENV=production` is set on Render, a plain `npm install --prefix client` can skip those packages and fail with `Cannot find module 'tailwindcss'`.
 
-Set Firebase credentials in Render Environment Variables, not in git:
+Set Firebase credentials in Render Environment Variables, not in git. The most reliable hosted option is a base64-encoded service account JSON:
 
 ```text
 NODE_ENV=production
-FIREBASE_PROJECT_ID=
-FIREBASE_CLIENT_EMAIL=
-FIREBASE_PRIVATE_KEY=
+FIREBASE_SERVICE_ACCOUNT_JSON_BASE64=
 VITE_FIREBASE_API_KEY=
 VITE_FIREBASE_AUTH_DOMAIN=
 VITE_FIREBASE_PROJECT_ID=
@@ -196,6 +194,14 @@ VITE_FIREBASE_STORAGE_BUCKET=
 VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_API_URL=https://your-render-service.onrender.com
 ```
+
+PowerShell command to create the base64 value from your local JSON file:
+
+```powershell
+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((Get-Content -Raw .\server\service-account.json)))
+```
+
+Do not set `FIREBASE_SERVICE_ACCOUNT_PATH` on Render unless you have mounted a JSON file there. If you use `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64`, you do not need `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, or `FIREBASE_PRIVATE_KEY`.
 
 ## API Reference
 

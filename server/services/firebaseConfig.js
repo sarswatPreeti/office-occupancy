@@ -28,6 +28,16 @@ function readServiceAccountFile(filePath) {
   }
 }
 
+function readServiceAccountBase64(encodedServiceAccount) {
+  try {
+    const decodedServiceAccount = Buffer.from(encodedServiceAccount, 'base64').toString('utf8');
+
+    return JSON.parse(decodedServiceAccount);
+  } catch (error) {
+    throw new Error(`Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON_BASE64: ${error.message}`);
+  }
+}
+
 function buildCredentialFromServiceAccount(serviceAccount) {
   const privateKey = normalizePrivateKey(serviceAccount.private_key);
   assertValidPrivateKey(privateKey);
@@ -40,6 +50,10 @@ function buildCredentialFromServiceAccount(serviceAccount) {
 }
 
 export function buildFirebaseCredential(env = process.env) {
+  if (env.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64) {
+    return buildCredentialFromServiceAccount(readServiceAccountBase64(env.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64));
+  }
+
   const serviceAccountPath = env.FIREBASE_SERVICE_ACCOUNT_PATH || env.GOOGLE_APPLICATION_CREDENTIALS;
 
   if (serviceAccountPath) {

@@ -78,4 +78,21 @@ describe('firebase service configuration', () => {
       rmSync(directory, { recursive: true, force: true });
     }
   });
+
+  it('can load credentials from a base64 encoded Firebase service account JSON env var', () => {
+    const env = createValidPrivateKeyEnv();
+    const serviceAccountJson = JSON.stringify({
+      project_id: env.FIREBASE_PROJECT_ID,
+      client_email: env.FIREBASE_CLIENT_EMAIL,
+      private_key: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+    });
+    const credential = buildFirebaseCredential({
+      FIREBASE_SERVICE_ACCOUNT_JSON_BASE64: Buffer.from(serviceAccountJson, 'utf8').toString('base64'),
+    });
+
+    assert.equal(credential.projectId, env.FIREBASE_PROJECT_ID);
+    assert.equal(credential.clientEmail, env.FIREBASE_CLIENT_EMAIL);
+    assert.equal(credential.privateKey.includes('\\n'), false);
+    assert.equal(credential.privateKey.includes('\n'), true);
+  });
 });
